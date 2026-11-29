@@ -103,6 +103,16 @@ class ProfileTests(APITestCase):
         self.assertEqual(client.put(ME, VALID, format='json').json()['profile_version'], 2)
         self.assertEqual(client.put(ME, {**VALID, 'credit_limit': 12}, format='json').json()['profile_version'], 3)
 
+    def test_reordering_completed_courses_does_not_bump_version(self):
+        client = self.signup()
+        first = client.put(ME, VALID, format='json').json()
+        reordered = client.put(
+            ME, {**VALID, 'completed_courses': list(reversed(VALID['completed_courses']))}, format='json',
+        ).json()
+        self.assertEqual(reordered['profile_version'], first['profile_version'])
+        self.assertEqual(reordered['updated_at'], first['updated_at'])
+        self.assertEqual(set(reordered['completed_courses']), set(first['completed_courses']))
+
     def test_rejected_save_does_not_bump_version(self):
         client = self.signup()
         client.put(ME, {**VALID, 'credit_limit': 0}, format='json')
