@@ -16,6 +16,7 @@ def _serialize(profile):
     return {
         'id': str(profile.id),
         'major': profile.major,
+        'minor': profile.minor,
         'credit_limit': profile.credit_limit,
         'target_term': profile.target_term,
         'completed_courses': profile.completed_courses,
@@ -105,6 +106,7 @@ class OptionsView(APIView):
     def get(self, request):
         return Response({
             'majors': catalog.get_majors(),
+            'minors': catalog.get_minors(),
             'courses': catalog.get_courses(),
             'terms': terms.upcoming_terms(),
         })

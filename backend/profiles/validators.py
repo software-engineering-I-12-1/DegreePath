@@ -32,6 +32,22 @@ def validate_profile(data):
     else:
         errors['major'] = 'Choose a valid major'
 
+    # Minor (optional). Absent key = leave unchanged; null or "" = no minor.
+    if 'minor' in data:
+        raw_minor = data.get('minor')
+        if raw_minor is None or (isinstance(raw_minor, str) and not raw_minor.strip()):
+            cleaned['minor'] = ''
+        elif not isinstance(raw_minor, str):
+            errors['minor'] = 'Choose a valid minor'
+        else:
+            chosen = {m.lower(): m for m in catalog.get_minors()}.get(raw_minor.strip().lower())
+            if chosen is None:
+                errors['minor'] = 'Choose a valid minor'
+            elif cleaned.get('major', '').lower() == chosen.lower():
+                errors['minor'] = 'Minor must be different from your major'
+            else:
+                cleaned['minor'] = chosen
+
     # Credit limit: whole number 1..24
     limit = _whole_number(data.get('credit_limit'))
     if limit is None or not 1 <= limit <= 24:
