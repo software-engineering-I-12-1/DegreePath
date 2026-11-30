@@ -2,7 +2,7 @@ from datetime import date
 from unittest.mock import patch
 
 from rest_framework.test import APIClient, APITestCase
-from catalog.models import Course
+from catalog.models import Course, DegreeProgram
 
 from .models import Profile
 
@@ -53,6 +53,17 @@ class ProfileTests(APITestCase):
         self.assertEqual(data['profile_version'], 1)
         self.assertTrue(data['updated_at'])
 
+    def test_imported_major_is_available_in_profile(self):
+        DegreeProgram.objects.create(name='Computer Science (BS Demo)', kind='major')
+        DegreeProgram.objects.create(name='Math Minor', kind='minor')
+        client = self.signup()
+        majors = client.get('/api/profiles/options/').json()['majors']
+        self.assertIn('Computer Science (BS Demo)', majors)
+        self.assertNotIn('Math Minor', majors)
+        response = client.put(ME, {**VALID, 'major': 'Computer Science (BS Demo)'}, format='json')
+        self.assertEqual(response.status_code, 200, response.json())
+        self.assertEqual(response.json()['major'], 'Computer Science (BS Demo)')
+
     # AC1
     def test_values_survive_sign_out_and_sign_in(self):
         client = self.signup()
@@ -91,6 +102,16 @@ class ProfileTests(APITestCase):
         # resaving unchanged profile data does not bump profile_version
         self.assertEqual(client.put(ME, VALID, format='json').json()['profile_version'], 2)
         self.assertEqual(client.put(ME, {**VALID, 'credit_limit': 12}, format='json').json()['profile_version'], 3)
+
+    def test_reordering_completed_courses_does_not_bump_version(self):
+        client = self.signup()
+        first = client.put(ME, VALID, format='json').json()
+        reordered = client.put(
+            ME, {**VALID, 'completed_courses': list(reversed(VALID['completed_courses']))}, format='json',
+        ).json()
+        self.assertEqual(reordered['profile_version'], first['profile_version'])
+        self.assertEqual(reordered['updated_at'], first['updated_at'])
+        self.assertEqual(set(reordered['completed_courses']), set(first['completed_courses']))
 
     def test_rejected_save_does_not_bump_version(self):
         client = self.signup()
