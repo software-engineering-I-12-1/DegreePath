@@ -104,11 +104,43 @@ class SavedPlanTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_anonymous_and_admin_access(self):
+        saved = self.create_saved_plan()
         self.client.force_authenticate(user=None)
         self.assertEqual(self.client.get('/api/plans/').status_code, 401)
         self.assertEqual(self.client.post('/api/plans/', self.payload, format='json').status_code, 401)
+        self.assertEqual(self.client.delete(f"/api/plans/{saved['id']}/").status_code, 401)
         self.user.is_staff = True
         self.user.save()
         self.client.force_authenticate(self.user)
         self.assertEqual(self.client.get('/api/plans/').status_code, 403)
         self.assertEqual(self.client.post('/api/plans/', self.payload, format='json').status_code, 403)
+        self.assertEqual(self.client.delete(f"/api/plans/{saved['id']}/").status_code, 403)
+        self.assertTrue(Plan.objects.filter(pk=saved['id']).exists())
+
+    def test_delete_removes_plan_permanently(self):
+        saved = self.create_saved_plan()
+        response = self.client.delete(f"/api/plans/{saved['id']}/")
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Plan.objects.filter(pk=saved['id']).exists())
+        self.assertEqual(self.client.get('/api/plans/').data, {'results': []})
+        self.assertEqual(self.client.get(f"/api/plans/{saved['id']}/").status_code, 404)
+        self.assertEqual(self.client.delete(f"/api/plans/{saved['id']}/").status_code, 404)
+
+    def test_delete_leaves_other_plans(self):
+        first = self.create_saved_plan()
+        second = self.create_saved_plan()
+        self.client.delete(f"/api/plans/{first['id']}/")
+        ids = [plan['id'] for plan in self.client.get('/api/plans/').data['results']]
+        self.assertEqual(ids, [second['id']])
+
+    def test_cannot_delete_another_students_plan(self):
+        saved = self.create_saved_plan()
+        self.client.force_authenticate(self.other)
+        response = self.client.delete(f"/api/plans/{saved['id']}/")
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.data['error']['code'], 'NOT_OWNER')
+        self.assertTrue(Plan.objects.filter(pk=saved['id']).exists())
+
+    def test_delete_unknown_plan_returns_404(self):
+        response = self.client.delete(f'/api/plans/{uuid.uuid4()}/')
+        self.assertEqual(response.status_code, 404)

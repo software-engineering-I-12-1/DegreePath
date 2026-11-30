@@ -77,10 +77,23 @@ class PlanListView(APIView):
 class PlanDetailView(APIView):
     permission_classes = [IsAuthenticated, IsStudent]
 
-    def get(self, request, plan_id):
+    def get_owned_plan(self, request, plan_id):
         plan = Plan.objects.filter(pk=plan_id).first()
         if plan is None:
-            return api_error('NOT_FOUND', 'Plan not found.', 404)
+            return None, api_error('NOT_FOUND', 'Plan not found.', 404)
         if plan.user_id != request.user.pk:
-            return api_error('NOT_OWNER', 'You do not have access to this plan.', 403)
+            return None, api_error('NOT_OWNER', 'You do not have access to this plan.', 403)
+        return plan, None
+
+    def get(self, request, plan_id):
+        plan, error = self.get_owned_plan(request, plan_id)
+        if error:
+            return error
         return Response(serialize_plan(plan))
+
+    def delete(self, request, plan_id):
+        plan, error = self.get_owned_plan(request, plan_id)
+        if error:
+            return error
+        plan.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
