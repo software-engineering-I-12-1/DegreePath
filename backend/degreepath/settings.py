@@ -54,7 +54,9 @@ INSTALLED_APPS = [
     'core',
     'accounts',
     'profiles',
+    'plan_export',
     'catalog',
+    'plans',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'

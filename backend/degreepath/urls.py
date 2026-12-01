@@ -23,8 +23,10 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include('accounts.urls')),
     path('api/profiles/', include('profiles.urls')),
+    path('api/plan-export/', include('plan_export.urls')),
     path('api/', include('core.urls')),
     path('api/', include('catalog.urls')),
+    path('api/', include('plans.urls')),
     path('api/', include('planner.urls')),
     # Catch-all for React SPA frontend routing
     re_path(r'^(?!api/|admin/|static/).*$', index_fallback, name='spa_index'),

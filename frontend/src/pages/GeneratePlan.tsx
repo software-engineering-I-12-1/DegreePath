@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api';
+import SavePlanForm from '../components/SavePlanForm';
 import './plan.css';
 
 interface PlannedCourse {
@@ -131,6 +132,11 @@ export default function GeneratePlan() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<GenerateResult | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
+  const entries = useMemo(() => result?.status === 'valid'
+    ? result.terms.flatMap(term => term.courses.map(course => ({
+      term: term.term, course_code: course.code, counted_for: course.counted_for,
+    })))
+    : [], [result]);
 
   function reportError(err: unknown) {
     if (err instanceof ApiError) setFailure({ code: err.code, message: err.message });
@@ -197,6 +203,7 @@ export default function GeneratePlan() {
           {busy ? 'Planning…' : result ? 'Generate again' : 'Generate plan'}
         </button>
         <Link to="/profile" className="btn btn-secondary">Edit profile</Link>
+        <Link to="/plans/compare" className="btn btn-secondary">Compare scenarios</Link>
       </div>
 
       {busy && <p role="status" className="plan-muted">This can take up to 10 seconds.</p>}
@@ -287,6 +294,7 @@ export default function GeneratePlan() {
               </li>
             ))}
           </ol>
+          <SavePlanForm entries={entries} />
         </section>
       )}
     </main>
