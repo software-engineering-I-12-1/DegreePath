@@ -15,6 +15,7 @@ from . import requirements
 from .engine import GENERATION_LIMITS, Infeasible, PlannerBug, PlannerTimeout, generate
 from .explainer import REQUEST_DEADLINE_SECONDS, explain
 from .loader import ProfileIncomplete, ProgramNotImported, load_snapshot
+from .suggestions import suggest
 
 logger = logging.getLogger(__name__)
 
@@ -77,13 +78,16 @@ class GeneratePlanView(APIView):
             return api_error('INTERNAL_ERROR', 'Something went wrong while planning', status.HTTP_500_INTERNAL_SERVER_ERROR)
 
         if isinstance(result, Infeasible):
-            # One deadline for the whole request: explanation gets what generation did not use (DR-8).
-            explanation = explain(snapshot, deadline=started + REQUEST_DEADLINE_SECONDS)
+            # One deadline for the whole request: explanation and fix checks share what generation left (DR-8).
+            deadline = started + REQUEST_DEADLINE_SECONDS
+            explanation = explain(snapshot, deadline=deadline)
+            suggestions = suggest(snapshot, explanation.conflicts, deadline=deadline)
             return Response({
                 'status': 'infeasible',
                 'message': result.message,
                 'conflicts': [c.as_dict() for c in explanation.conflicts],
                 'possibly_non_minimal': explanation.possibly_non_minimal,
+                'suggestions': [s.as_dict() for s in suggestions],
             })
         if isinstance(result, PlannerTimeout):
             return api_error(

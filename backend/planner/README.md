@@ -12,7 +12,7 @@ the conflict explainer names the smallest set of constraints that cannot all be 
 | Case | Response |
 | :-- | :-- |
 | Plan found and validated | `200 {status: "valid", program, terms: [{term, credits, courses: [{code, title, credits, counted_for}]}], profile_version, catalog_version, unenforced_requirements}` |
-| No plan exists | `200 {status: "infeasible", message: "No valid plan exists for these constraints", conflicts: [{type, ref, text}], possibly_non_minimal}` |
+| No plan exists | `200 {status: "infeasible", message: "No valid plan exists for these constraints", conflicts: [{type, ref, text}], possibly_non_minimal, suggestions: [{kind, refs, message, changes}]}` |
 | Major, credit limit or target term missing | `409 PROFILE_INCOMPLETE`, `details` lists the fields |
 | No requirements imported for the major | `409 PROGRAM_NOT_IMPORTED` |
 | Solver hit the 10-second cap | `504 PLANNER_TIMEOUT` |
@@ -31,7 +31,21 @@ CREDIT_THRESHOLD and MANUAL_REVIEW. `ref` is a stable id: `profile.credit_limit`
 `threshold:<requirement>`. Refs starting with `profile.` are fields the student can edit.
 
 The set is minimal: the listed constraints admit no plan, and dropping any one of them leaves
-a set that does. Generation and explanation share one 28-second deadline per request; if it is
+a set that does.
+
+### Suggestions (US-15)
+
+`suggestions` lists fixes for the conflict set, verified ones first:
+
+- `kind: "verified"`: a change to `profile.credit_limit` or `profile.target_term` that the
+  generator confirmed gives a valid plan. `changes` holds the profile fields to set, for example
+  `{"target_term": "Fall 2028"}`. The smallest feasible value is found by binary search, since a
+  looser limit or a later target term never removes a plan.
+- `kind: "suggested"`: a plain-language hint for other conflicts (prerequisites, required
+  courses, instructor permission...). Not checked by the generator; `changes` is `null`.
+
+Fix checks share the request's 28-second deadline. If time runs out, nothing unchecked is marked
+verified. A profile change that does not help on its own gets a `suggested` note saying so. Generation and explanation share one 28-second deadline per request; if it is
 reached, untested constraints stay in the list and `possibly_non_minimal` is true. A profile
 with two independent problems gets one set; the next appears after the student fixes it.
 
@@ -43,6 +57,7 @@ with two independent problems gets one set; the next appears after the student f
 | `engine.py` | CP-SAT model and `generate()` | No |
 | `conflicts.py` | `ConstraintRef` and the text for each of the nine conflict types | No |
 | `explainer.py` | `explain(snapshot, deadline)`: assumption core plus deletion pass | No |
+| `suggestions.py` | `suggest(snapshot, conflicts, deadline)`: verified profile fixes (credit limit, target term) and plain-language hints | No |
 | `validator.py` | Independent `validate(entries, snapshot)` | No (no OR-Tools either) |
 | `requirements.py` | Degree-requirement constraints and checks (the US-18 extension point) | No |
 | `loader.py` | Reads the snapshot from the database in one transaction | Yes |

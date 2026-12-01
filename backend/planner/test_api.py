@@ -154,6 +154,29 @@ class GeneratePlanApiTests(APITestCase):
         ])
         self.assertTrue(all(c['text'] for c in body['conflicts']))
 
+    def test_infeasible_result_suggests_a_verified_later_term(self):                # US-15 AC1
+        self.set_profile(target_term='Fall 2027')
+        body = self.generate().json()
+        verified = [s for s in body['suggestions'] if s['kind'] == 'verified']
+        self.assertEqual([s['changes'] for s in verified], [{'target_term': 'Fall 2028'}])
+        self.assertEqual(verified[0]['refs'], ['profile.target_term'])
+        self.assertEqual(body['suggestions'][0]['kind'], 'verified')          # verified listed first
+
+    def test_applying_a_verified_suggestion_gives_a_valid_plan(self):              # US-15 AC3, retry
+        self.set_profile(target_term='Fall 2027')
+        change = [s for s in self.generate().json()['suggestions'] if s['kind'] == 'verified'][0]['changes']
+        self.set_profile(**change)
+        self.assertEqual(self.generate().json()['status'], 'valid')
+
+    def test_fix_checks_that_time_out_do_not_fail_the_request(self):                # NFR-3
+        self.set_profile(target_term='Fall 2027')
+        with patch('planner.suggestions.generate', return_value=PlannerTimeout()):
+            res = self.generate()
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(body['status'], 'infeasible')
+        self.assertFalse([s for s in body['suggestions'] if s['kind'] == 'verified'])
+
     def test_required_course_behind_instructor_permission_is_named(self):            # design DR-9
         add_requirement(DegreeProgram.objects.get(), 'Capstone', 'required', ['CS-UY 3943'], 2)
         body = self.generate().json()
