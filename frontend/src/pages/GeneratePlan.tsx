@@ -36,11 +36,26 @@ interface Conflict {
   text: string;
 }
 
+interface Suggestion {
+  kind: 'verified' | 'suggested';
+  refs: string[];
+  message: string;
+  changes: Record<string, string | number> | null;
+}
+
 interface InfeasiblePlan {
   status: 'infeasible';
   message: string;
   conflicts: Conflict[];
   possibly_non_minimal: boolean;
+  suggestions: Suggestion[];
+}
+
+interface ProfileFields {
+  major: string;
+  credit_limit: number | null;
+  target_term: string;
+  completed_courses: string[];
 }
 
 const CONFLICT_LABELS: Record<ConflictType, string> = {
@@ -62,6 +77,57 @@ interface Failure {
   message: string;
 }
 
+interface FixSuggestionsProps {
+  suggestions: Suggestion[];
+  busy: boolean;
+  onApply: (changes: Record<string, string | number>) => void;
+}
+
+function FixSuggestions({ suggestions, busy, onApply }: FixSuggestionsProps) {
+  const verified = suggestions.filter((s) => s.kind === 'verified');
+  const suggested = suggestions.filter((s) => s.kind === 'suggested');
+  if (verified.length === 0 && suggested.length === 0) return null;
+
+  return (
+    <div className="plan-fixes">
+      {verified.length > 0 && (
+        <>
+          <h3>Verified alternatives</h3>
+          <p className="plan-muted">The planner checked each of these: with the change, a valid plan exists.</p>
+          <ul className="plan-fix-list">
+            {verified.map((s) => {
+              const changes = s.changes;
+              return (
+                <li key={s.refs.join('|')}>
+                  <span>{s.message}</span>
+                  {changes && (
+                    <button type="button" onClick={() => onApply(changes)} disabled={busy}>
+                      Apply and plan again
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+      {suggested.length > 0 && (
+        <>
+          <h3>Suggested changes</h3>
+          <p className="plan-muted">Not checked by the planner. Use these as hints.</p>
+          <ul className="plan-fix-list">
+            {suggested.map((s) => (
+              <li key={s.refs.join('|')}>
+                <span>{s.message}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function GeneratePlan() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<GenerateResult | null>(null);
@@ -72,6 +138,11 @@ export default function GeneratePlan() {
     })))
     : [], [result]);
 
+  function reportError(err: unknown) {
+    if (err instanceof ApiError) setFailure({ code: err.code, message: err.message });
+    else setFailure({ code: '', message: 'Could not reach the server. Please try again.' });
+  }
+
   async function generate() {
     setBusy(true);
     setResult(null);
@@ -79,8 +150,37 @@ export default function GeneratePlan() {
     try {
       setResult(await apiFetch<GenerateResult>('/api/plans/generate/', { method: 'POST' }));
     } catch (err) {
-      if (err instanceof ApiError) setFailure({ code: err.code, message: err.message });
-      else setFailure({ code: '', message: 'Could not reach the server. Please try again.' });
+      reportError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // US-15: save a verified change to the profile, then plan again with it.
+  async function applyFix(changes: Record<string, string | number>) {
+    setBusy(true);
+    setResult(null);
+    setFailure(null);
+    try {
+      const profile = await apiFetch<ProfileFields>('/api/profiles/me/');
+      if (!profile) {
+        setFailure({ code: '', message: 'Could not read your profile. Please try again.' });
+        return;
+      }
+      // The profile update takes every field, so send the current values with the change applied.
+      await apiFetch('/api/profiles/me/', {
+        method: 'PUT',
+        body: {
+          major: profile.major,
+          credit_limit: profile.credit_limit,
+          target_term: profile.target_term,
+          completed_courses: profile.completed_courses,
+          ...changes,
+        },
+      });
+      setResult(await apiFetch<GenerateResult>('/api/plans/generate/', { method: 'POST' }));
+    } catch (err) {
+      reportError(err);
     } finally {
       setBusy(false);
     }
@@ -140,6 +240,7 @@ export default function GeneratePlan() {
                   narrowed down, so some of these may not be part of the conflict.
                 </p>
               )}
+              <FixSuggestions suggestions={result.suggestions} busy={busy} onApply={applyFix} />
               <p className="plan-muted">
                 If another conflict remains after you change one of these, it is shown when you generate again.
               </p>

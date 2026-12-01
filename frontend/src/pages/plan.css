@@ -31,6 +31,10 @@
 .plan-conflict-type { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; min-width: 11rem; }
 .plan-conflict-fix { font-size: 0.9rem; }
 
+.plan-fixes h3 { font-size: 1rem; margin: 0.9rem 0 0.2rem; }
+.plan-fix-list { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.plan-fix-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+
 @media (max-width: 560px) {
   .plan-conflict-type { min-width: 0; }
   .plan-table th:nth-child(4), .plan-table td:nth-child(4) { display: none; }
