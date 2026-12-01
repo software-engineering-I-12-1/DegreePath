@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../api';
 import ExportCsvButton from '../components/ExportCsvButton';
 import CalendarExport from '../components/CalendarExport';
@@ -15,15 +15,33 @@ interface SavedPlan {
 }
 export default function Plans() {
   const { planId } = useParams();
+  const navigate = useNavigate();
   const [plans, setPlans] = useState<SavedPlan[]>([]);
   const [selected, setSelected] = useState<SavedPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  async function onDelete(plan: SavedPlan) {
+    if (!window.confirm(`Delete "${plan.name}" permanently? This cannot be undone.`)) return;
+    setDeleteError('');
+    setDeleting(true);
+    try {
+      await apiFetch(`/api/plans/${encodeURIComponent(plan.id)}/`, { method: 'DELETE' });
+      navigate('/plans', { replace: true });
+    } catch (reason) {
+      setDeleteError(reason instanceof Error ? reason.message : 'Could not delete plan.');
+      setDeleting(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
+    setDeleting(false);
+    setDeleteError('');
     setSelected(null);
     setPlans([]);
     const request = planId
@@ -78,6 +96,12 @@ export default function Plans() {
             </tr>
           ))}</tbody>
         </table>
+        <div className="plan-delete">
+          <button type="button" className="danger" onClick={() => onDelete(selected)} disabled={deleting}>
+            {deleting ? 'Deleting…' : 'Delete plan'}
+          </button>
+          {deleteError && <p role="alert" className="form-error">{deleteError}</p>}
+        </div>
       </>}
       {planId && <Link to="/plans">Back to my plans</Link>}
     </main>
