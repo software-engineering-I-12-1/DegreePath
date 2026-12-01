@@ -17,11 +17,8 @@ from . import requirements
 from .engine import GENERATION_LIMITS, Infeasible, PlannerBug, PlannerTimeout, generate
 from .explainer import REQUEST_DEADLINE_SECONDS, explain
 from .loader import ProfileIncomplete, ProgramNotImported, load_snapshot
-<<<<<<< HEAD
 from .suggestions import suggest
-=======
 from .snapshot import Term
->>>>>>> origin/dev
 
 logger = logging.getLogger(__name__)
 
