@@ -92,8 +92,7 @@ export default function RequirementsImport() {
       <h1>Import degree requirements</h1>
       <p>
         Upload a JSON file naming the program and its requirements: required courses, &ldquo;choose N&rdquo;
-        pools, and credit thresholds. Optionally set <code>max_elective_pools_per_course</code>
-        (1 = single count, 2 = double count). The upload replaces that program&rsquo;s previous requirements.
+        pools, and credit thresholds. The upload replaces that program&rsquo;s previous requirements.
       </p>
       <form onSubmit={submit}>
         <label htmlFor="requirements-file">Requirements file</label>

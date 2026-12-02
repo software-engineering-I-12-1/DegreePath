@@ -1,0 +1,11 @@
+{
+  "program": "AI and Games (Sprint 5 Demo Minor)",
+  "kind": "minor",
+  "requirements": [
+    {
+      "name": "AI and games sequence",
+      "type": "required",
+      "courses": ["CS-GY 6613", "CS-GY 6943"]
+    }
+  ]
+}
