@@ -4,9 +4,10 @@ Reads a PlanningInput snapshot from the database (design §6.1, Figure 4).
 The profile, catalog and requirement rows are read in one transaction, so an import committed
 mid-read cannot mix two catalog versions. On PostgreSQL the transaction is REPEATABLE READ.
 
-A student with a minor is planned against the major's requirements plus the minor's. The minor's
-requirement names are prefixed with its program name so pool names stay unique and any unmet
-requirement says which program it belongs to.
+A student with a minor is planned against the major's requirements plus the minor's. The major's
+requirement names are never changed. Each minor requirement is named "<minor>: <rule>", cut to the
+saved-plan limit of 255 characters and given a " [2]", " [3]" suffix if that name is already taken,
+so every identifier in the combined snapshot is unique and can be saved as counted_for.
 """
 
 from django.db import connection, transaction
@@ -16,6 +17,8 @@ from profiles import terms as profile_terms
 
 from .snapshot import Course as PlanCourse
 from .snapshot import PlanningInput, Requirement, Term
+
+MAX_REQUIREMENT_NAME = 255  # must stay within the saved-plan serializer's counted_for limit
 
 
 class ProfileIncomplete(Exception):
@@ -59,6 +62,18 @@ def _in_outer_transaction() -> bool:
     return len(connection.savepoint_ids) > 0
 
 
+def _unique_name(base, taken):
+    """Fit `base` into the allowed length and make it distinct from every name in `taken` (then reserve it)."""
+    name = base[:MAX_REQUIREMENT_NAME]
+    attempt = 1
+    while name in taken:
+        attempt += 1
+        suffix = f' [{attempt}]'
+        name = base[:MAX_REQUIREMENT_NAME - len(suffix)] + suffix
+    taken.add(name)
+    return name
+
+
 def _program(name, kind=None):
     query = DegreeProgram.objects.filter(name__iexact=name.strip())
     if kind:
@@ -66,10 +81,11 @@ def _program(name, kind=None):
     return query.prefetch_related('requirements__requirement_courses__course').first()
 
 
-def _requirements(program, prefix=''):
+def _requirements(program, rename=None):
+    rename = rename or (lambda name: name)
     return tuple(
         Requirement(
-            name=f'{prefix}{r.name}',
+            name=rename(r.name),
             kind=r.type,
             courses=tuple(sorted(rc.course.code for rc in r.requirement_courses.all())),
             choose_n=r.choose_n or 0,
@@ -115,7 +131,10 @@ def _read(profile, target):
     requirements = _requirements(program)
     max_pools = program.max_elective_pools_per_course
     if minor is not None:
-        requirements += _requirements(minor, prefix=f'{minor.name}: ')
+        taken = {r.name for r in requirements}  # the major's names are never changed
+        requirements += _requirements(
+            minor, rename=lambda name: _unique_name(f'{minor.name}: {name}', taken),
+        )
         # One course counts toward pools of both programs, so respect the stricter limit.
         max_pools = min(max_pools, minor.max_elective_pools_per_course)
 
