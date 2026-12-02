@@ -1,0 +1,88 @@
+{
+  "program": "NYU Tandon CS MS - Curriculum Demo",
+  "kind": "major",
+  "max_elective_pools_per_course": 1,
+  "requirements": [
+    {
+      "name": "Algorithms",
+      "type": "pool",
+      "choose_n": 1,
+      "courses": [
+        "CS-GY 6033",
+        "CS-GY 6043"
+      ]
+    },
+    {
+      "name": "Core courses",
+      "type": "pool",
+      "choose_n": 4,
+      "courses": [
+        "CS-GY 6063",
+        "CS-GY 6083",
+        "CS-GY 6233",
+        "CS-GY 6313",
+        "CS-GY 6373",
+        "CS-GY 6513",
+        "CS-GY 6533",
+        "CS-GY 6613",
+        "CS-GY 6643",
+        "CS-GY 6763",
+        "CS-GY 6813",
+        "CS-GY 6843",
+        "CS-GY 6923"
+      ]
+    },
+    {
+      "name": "Capstone",
+      "type": "pool",
+      "choose_n": 1,
+      "courses": [
+        "CS-GY 6513",
+        "CS-GY 6823",
+        "CS-GY 6843",
+        "CS-GY 6903",
+        "CS-GY 6913",
+        "CS-GY 6923",
+        "CS-GY 6943",
+        "CS-GY 6953",
+        "CS-GY 6963",
+        "CS-GY 9163",
+        "CS-GY 9963"
+      ]
+    },
+    {
+      "name": "Graduate electives",
+      "type": "pool",
+      "choose_n": 4,
+      "courses": [
+        "CS-GY 6063",
+        "CS-GY 6083",
+        "CS-GY 6233",
+        "CS-GY 6313",
+        "CS-GY 6373",
+        "CS-GY 6513",
+        "CS-GY 6533",
+        "CS-GY 6613",
+        "CS-GY 6643",
+        "CS-GY 6763",
+        "CS-GY 6813",
+        "CS-GY 6823",
+        "CS-GY 6843",
+        "CS-GY 6903",
+        "CS-GY 6913",
+        "CS-GY 6923",
+        "CS-GY 6943",
+        "CS-GY 6953",
+        "CS-GY 6963",
+        "CS-GY 9163",
+        "CS-GY 9963"
+      ]
+    },
+    {
+      "name": "Total graduate credits",
+      "type": "credit_threshold",
+      "min_level": 6000,
+      "min_credits": 30
+    }
+  ]
+}
