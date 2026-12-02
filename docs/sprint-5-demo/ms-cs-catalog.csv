@@ -18,7 +18,7 @@
 "CS-GY 6913","Web Search Engines","3","Fall,Spring","",""
 "CS-GY 6923","Machine Learning","3","Fall,Spring","",""
 "CS-GY 6943","Artificial Intelligence for Games","3","Fall,Spring","CS-GY 6613",""
-"CS-GY 6953","Deep Learning","3","Fall,Spring","",""
+"CS-GY 6953","Deep Learning","3","Fall","CS-GY 6923",""
 "CS-GY 6963","Digital Forensics","3","Fall,Spring","",""
 "CS-GY 9163","Application Security","3","Fall,Spring","",""
 "CS-GY 9963","Advanced Project in Computer Science","3","Fall,Spring","",""
