@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 interface ProfileData {
   id: string | null;
   major: string;
+  minor: string;
   credit_limit: number | null;
   target_term: string;
   completed_courses: string[];
@@ -13,11 +14,12 @@ interface ProfileData {
 
 interface Options {
   majors: string[];
+  minors: string[];
   courses: { code: string; title: string }[];
   terms: string[];
 }
 
-type Field = 'major' | 'credit_limit' | 'target_term' | 'completed_courses';
+type Field = 'major' | 'minor' |'credit_limit' | 'target_term' | 'completed_courses';
 type FieldErrors = Partial<Record<Field, string>>;
 
 function normalizeCode(raw: string): string {
@@ -27,8 +29,9 @@ function normalizeCode(raw: string): string {
 export default function Profile() {
   const { user } = useAuth();
 
-  const [options, setOptions] = useState<Options>({ majors: [], courses: [], terms: [] });
+  const [options, setOptions] = useState<Options>({ majors: [], minors: [], courses: [], terms: [] });
   const [major, setMajor] = useState('');
+  const [minor, setMinor] = useState('');
   const [creditLimit, setCreditLimit] = useState('');
   const [targetTerm, setTargetTerm] = useState('');
   const [courses, setCourses] = useState<string[]>([]);
@@ -44,6 +47,7 @@ export default function Profile() {
 
   function applyProfile(p: ProfileData) {
     setMajor(p.major);
+    setMinor(p.minor);
     setCreditLimit(p.credit_limit === null ? '' : String(p.credit_limit));
     setTargetTerm(p.target_term);
     setCourses(p.completed_courses);
@@ -99,6 +103,7 @@ export default function Profile() {
         method: 'PUT',
         body: {
           major,
+          minor: minor || null,
           credit_limit: creditLimit.trim() === '' ? null : Number(creditLimit),
           target_term: targetTerm,
           completed_courses: finalCourses,
@@ -178,6 +183,17 @@ export default function Profile() {
             ))}
           </select>
           {errors.major && <span role="alert" className="field-error">{errors.major}</span>}
+        </label>
+
+        <label>
+          Minor (optional)
+          <select value={minor} onChange={(e) => setMinor(e.target.value)}>
+            <option value="">No minor</option>
+            {options.minors.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
+          {errors.minor && <span role="alert" className="field-error">{errors.minor}</span>}
         </label>
 
         <label>

@@ -7,9 +7,15 @@ _STUB_MAJORS = [
     'Computer Science (BA)',
 ]
 
+
 def get_majors():
     imported = DegreeProgram.objects.filter(kind='major').values_list('name', flat=True)
     return list(dict.fromkeys([*_STUB_MAJORS, *imported]))
+
+
+def get_minors():
+    """Imported degree programs of kind 'minor' (US-08)."""
+    return list(DegreeProgram.objects.filter(kind='minor').order_by('name').values_list('name', flat=True))
 
 
 def get_courses():
