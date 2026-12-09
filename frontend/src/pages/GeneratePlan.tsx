@@ -1,3 +1,4 @@
+import { majorLabels } from '../majorLabels';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api';
@@ -257,7 +258,7 @@ export default function GeneratePlan() {
       {result?.status === 'valid' && (
         <section aria-label="Generated plan">
           <p role="status" className="form-success">
-            Plan for {result.program}: {result.terms.length} terms, {total} credits.
+            Plan for {majorLabels.get(result.program) ?? result.program}: {result.terms.length} terms, {total} credits scheduled.
           </p>
           {result.unenforced_requirements.length > 0 && (
             <p className="plan-note">
