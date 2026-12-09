@@ -1,3 +1,4 @@
+import { majorLabels } from '../majorLabels';
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ApiError, apiFetch } from '../api';
 import { useAuth } from '../auth/AuthContext';
@@ -18,11 +19,6 @@ interface Options {
   courses: { code: string; title: string }[];
   terms: string[];
 }
-
-const majorLabels = new Map([
-  ['Computer Science (BS)', 'BS Computer Science'],
-  ['NYU Tandon CS MS - Curriculum Demo', 'MS Computer Science'],
-]);
 
 type Field = 'major' | 'minor' |'credit_limit' | 'target_term' | 'completed_courses';
 type FieldErrors = Partial<Record<Field, string>>;
