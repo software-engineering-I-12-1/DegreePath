@@ -19,6 +19,11 @@ interface Options {
   terms: string[];
 }
 
+const majorLabels = new Map([
+  ['Computer Science (BS)', 'BS Computer Science'],
+  ['NYU Tandon CS MS - Curriculum Demo', 'MS Computer Science'],
+]);
+
 type Field = 'major' | 'minor' |'credit_limit' | 'target_term' | 'completed_courses';
 type FieldErrors = Partial<Record<Field, string>>;
 
@@ -135,7 +140,7 @@ export default function Profile() {
         {saved && <p role="status" className="form-success">Profile saved</p>}
         <dl className="summary">
           <dt>Major</dt>
-          <dd>{major}</dd>
+          <dd>{majorLabels.get(major) ?? major}</dd>
           <dt>Credit limit per term</dt>
           <dd>{creditLimit}</dd>
           <dt>Target graduation term</dt>
@@ -176,10 +181,10 @@ export default function Profile() {
       <form onSubmit={onSubmit} noValidate>
         <label>
           Major
-          <select value={major} onChange={(e) => setMajor(e.target.value)}>
+          <select required value={majorLabels.has(major) ? major : ''} onChange={(e) => setMajor(e.target.value)}>
             <option value="">Select a major…</option>
-            {options.majors.map((m) => (
-              <option key={m} value={m}>{m}</option>
+            {options.majors.filter((m) => majorLabels.has(m)).map((m) => (
+              <option key={m} value={m}>{majorLabels.get(m)}</option>
             ))}
           </select>
           {errors.major && <span role="alert" className="field-error">{errors.major}</span>}
