@@ -1,5 +1,20 @@
 # DegreePath
 
+**Group I2-1 ? Software Engineering I (CS-GY 6063), Section I2 ? NYU Tandon**
+
+**Team:** Omkar Gadute, Achyuthan Sivasankar, Maitri Savaliya, Han Yang, and Hanyue Liao.
+
+DegreePath helps computer science students build, compare, and manage semester plans using course history, prerequisites, credit limits, and major or minor requirements. Catalog administrators maintain the course and program data.
+
+- [Final Demo release v1.0.0](https://github.com/software-engineering-I-12-1/DegreePath/releases/tag/v1.0.0)
+- [Live deployment](https://degreepath-g0ig.onrender.com/)
+- [Final presentation slides](https://docs.google.com/presentation/d/1cd70OBwyHBoEkkUEp9KPddwe-6a9fWf6TGu1utygyMw/edit)
+- [Final architecture](docs/final-architecture.md)
+- [Final backlog and contribution traceability](docs/final-backlog.md)
+
+**AI-use disclosure.** The team used AI assistance for code and test drafting, debugging, documentation, and presentation preparation. The team reviewed, tested, and integrated the submitted work.
+
+
 > **Automated, constraint-aware academic degree planning for undergraduate Computer Science students.**
 
 DegreePath is an intelligent degree planning system designed for NYU undergraduate Computer Science students. It eliminates the manual guesswork of academic tracking by automatically generating valid, semester-by-semester course schedules that satisfy complex departmental degree requirements, prerequisite structures (including AND/OR logic), corequisites, credit limits, and term offerings.
@@ -170,6 +185,15 @@ flowchart LR
 
 ## Local Setup
 
+Clone the tagged Final Demo release and enter the checkout.
+
+```bash
+git clone --branch v1.0.0 https://github.com/software-engineering-I-12-1/DegreePath.git
+cd DegreePath
+```
+
+The example configuration is in [backend/.env.example](backend/.env.example). Local setup uses SQLite when DATABASE_URL is unset. To customize settings, copy the example to backend/.env and keep credentials outside version control.
+
 Requires Python 3.11 and Node.js 20 or later. Run everything from the repository root.
 
 **Backend, Windows (PowerShell)**
@@ -200,13 +224,21 @@ cd backend
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
 Open the URL printed by Vite (http://localhost:5173).
 
-### Demo data
+### Final Demo data
+
+1. Sign in with the administrator created during setup.
+2. Import [the MS CS catalog](docs/sprint-5-demo/ms-cs-catalog.csv) using **Import catalog**.
+3. Import [the MS CS requirements](docs/sprint-5-demo/ms-cs-requirements.json), then [the AI and Games demo minor](docs/sprint-5-demo/ai-games-demo-minor.json), using **Import degree requirements**.
+4. Register a student account. In **Profile**, pick the MS CS demo program, set 9 credits per term and Spring 2031 as the target, and save.
+5. Open **Generate plan**. The walkthrough in [docs/sprint-5-demo](docs/sprint-5-demo/README.md) covers comparison, infeasibility, saving, exports, deletion, and adding the minor.
+
+### Additional import fixtures
 
 Sign in as the administrator, open **Import catalog**, and upload these files from [backend/catalog](backend/catalog) in this order:
 
