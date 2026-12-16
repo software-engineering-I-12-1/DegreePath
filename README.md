@@ -11,6 +11,7 @@ DegreePath helps computer science students build, compare, and manage semester p
 - [Final presentation slides](https://docs.google.com/presentation/d/1Gr1XY92sjC88qWzQBsfS3LfyVdk3I2oO_acQKZkdV4U/edit?slide=id.p1#slide=id.p1)
 - [Final architecture](docs/final-architecture.md)
 - [Final backlog and contribution traceability](docs/final-backlog.md)
+- [Scrum sprint boards on GitHub Projects](https://github.com/orgs/software-engineering-I-12-1/projects)
 
 **AI-use disclosure.** The team used AI assistance for code and test drafting, debugging, documentation, and presentation preparation. The team reviewed, tested, and integrated the submitted work.
 
