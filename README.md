@@ -8,7 +8,7 @@ DegreePath helps computer science students build, compare, and manage semester p
 
 - [Final Demo release v1.0.0](https://github.com/software-engineering-I-12-1/DegreePath/releases/tag/v1.0.0)
 - [Live deployment](https://degreepath-g0ig.onrender.com/)
-- [Final presentation slides](https://docs.google.com/presentation/d/1cd70OBwyHBoEkkUEp9KPddwe-6a9fWf6TGu1utygyMw/edit)
+- [Final presentation slides](https://docs.google.com/presentation/d/1Gr1XY92sjC88qWzQBsfS3LfyVdk3I2oO_acQKZkdV4U/edit?slide=id.p1#slide=id.p1)
 - [Final architecture](docs/final-architecture.md)
 - [Final backlog and contribution traceability](docs/final-backlog.md)
 
